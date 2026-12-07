@@ -8,7 +8,8 @@
 // Comme le front : session de Mur emise par le core, puis Y.Map `tl_records`
 // (voir WALL_RECORDS_KEY dans le front). Les projets viennent de l'API ; leur
 // proprietaire se connecte avec le compte de demo du seed (<pseudo>@example.com,
-// demo1234). Un Mur qui a deja des formes n'est pas touche : relancer est sans effet.
+// demo1234). Un Mur qui a deja des formes n'est pas touche, sauf pour completer
+// les post-its invalides d'une ancienne version : relancer est sans autre effet.
 //
 // Variables : API_URL (http://backend_core:3000), CANVAS_WS_URL (ws://backend_canvas:8585).
 
@@ -77,13 +78,14 @@ function wallRecords(texts) {
         labelColor: 'black',
         size: 'm',
         font: 'draw',
-        fontSizeAdjustment: 0,
+        fontSizeAdjustment: 1,
         align: 'middle',
         verticalAlign: 'middle',
         growY: 0,
         url: '',
         richText: richText(text),
         scale: 1,
+        textFirstEditedBy: null,
       },
     });
   });
@@ -99,7 +101,7 @@ async function tokenOf(username) {
   return tokens.get(username);
 }
 
-/** `true` si des post-its ont ete poses, `false` si le Mur n'etait pas vierge. */
+/** `true` si des post-its ont ete poses ou repares, `false` si le Mur n'a pas ete touche. */
 async function seedWall(project, index) {
   const token = await tokenOf(project.owner.username);
   const session = await call('GET', `/projects/${project.slug}/wall/session`, { token });
@@ -118,12 +120,21 @@ async function seedWall(project, index) {
     ]);
     if (!synced) throw new Error('synchronisation impossible');
     const records = document.getMap(RECORDS_KEY);
-    if ([...records.values()].some((record) => record?.typeName === 'shape')) return false;
+    const shapes = [...records.values()].filter((record) => record?.typeName === 'shape');
+    // Post-its d'une ancienne version du seed : sans `textFirstEditedBy`, le
+    // front les rejette. On les complete sans toucher aux autres formes.
+    const broken = shapes.filter((shape) => shape.type === 'note' && shape.props.textFirstEditedBy === undefined);
+    if (shapes.length > 0 && broken.length === 0) return false;
 
     const ideas = [0, 1, 2, 3].map((n) => IDEAS[(index + n * 2) % IDEAS.length]);
     const needs = (project.needs ?? []).filter((need) => !need.fulfilled).map((need) => `Trouver : ${need.label}`);
+    const repaired = broken.map((shape) => ({
+      ...shape,
+      props: { ...shape.props, fontSizeAdjustment: 1, textFirstEditedBy: null },
+    }));
     document.transact(() => {
-      for (const record of wallRecords([...needs, ...ideas])) records.set(record.id, record);
+      const changes = shapes.length > 0 ? repaired : wallRecords([...needs, ...ideas]);
+      for (const record of changes) records.set(record.id, record);
     });
     // Laisse la synchronisation atteindre le serveur avant de fermer.
     await sleep(1500);
