@@ -392,14 +392,6 @@ make ps
 # Attendre 10-15 secondes après le démarrage
 ```
 
-### Upload de plus de 1 Mo refusé (413)
-
-La gateway n'a pas de `client_max_body_size` : nginx applique sa limite par
-défaut de 1 Mo. Via `http://localhost:52`, un fichier, un avatar ou un média
-plus gros reçoit une page HTML `413 Request Entity Too Large`. C'est un bug
-connu, pas encore corrigé (il faudra ajouter `client_max_body_size 60m;` dans
-`config/default.conf`).
-
 ### Port déjà utilisé
 
 ```bash
