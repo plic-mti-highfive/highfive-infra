@@ -62,10 +62,11 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       # Stockage objet. L'endpoint public sert les URL presignees rendues au
-      # navigateur : il doit etre joignable depuis l'hote, pas depuis le reseau
-      # Docker.
+      # navigateur : il passe par la gateway, seule adresse joignable depuis
+      # une autre machine. PUBLIC_HOST = IP ou nom par lequel les visiteurs
+      # atteignent le site (localhost ne marche que sur cette machine).
       MINIO_ENDPOINT: http://minio:9000
-      MINIO_PUBLIC_ENDPOINT: http://localhost:${MINIO_HOST_PORT:-9000}
+      MINIO_PUBLIC_ENDPOINT: http://${PUBLIC_HOST:-localhost}:${GATEWAY_PORT:-52}
       MINIO_REGION: ${MINIO_REGION:-eu-west-3}
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
@@ -74,7 +75,7 @@ services:
       # valoir exactement le JWT_SECRET et l'INTERNAL_SECRET du service canvas.
       # CANVAS_WS_URL est rendue au navigateur : elle passe par la gateway.
       CANVAS_URL: http://backend_canvas:8585
-      CANVAS_WS_URL: ws://localhost:${GATEWAY_PORT:-52}/ws
+      CANVAS_WS_URL: ws://${PUBLIC_HOST:-localhost}:${GATEWAY_PORT:-52}/ws
       CANVAS_JWT_SECRET: ${CANVAS_JWT_SECRET:-change-me-canvas}
       CANVAS_INTERNAL_SECRET: ${CANVAS_INTERNAL_SECRET:-dev-internal-secret}
       CANVAS_TOKEN_EXPIRATION: 1h
