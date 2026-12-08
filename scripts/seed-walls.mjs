@@ -156,6 +156,11 @@ for (let cursor; ; ) {
   if (!page.nextCursor) break;
   cursor = page.nextCursor;
 }
+// Le Mur du potager connecte reste vide : la demo y pose ses post-its en direct,
+// et l'IA en tire les etapes.
+const DEMO_SLUG = 'potager-connecte-sur-le-toit';
+const demoIndex = projects.findIndex((project) => project.slug.startsWith(DEMO_SLUG));
+if (demoIndex >= 0) projects.splice(demoIndex, 1);
 console.log(`Murs : ${projects.length} projets publics`);
 
 let seeded = 0;
