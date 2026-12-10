@@ -27,12 +27,12 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const IDEAS = [
   'Afficher une annonce dans le quartier',
-  'Prevoir un coin gouter pour tout le monde',
-  'Organiser une premiere seance d essai',
-  'Demander un lieu a la mairie',
-  'Prevoir un plan B en cas de pluie',
-  'Chercher des dons de materiel',
-  'Creer un groupe de discussion pour l equipe',
+  'Prévoir un coin goûter pour tout le monde',
+  "Organiser une première séance d'essai",
+  'Demander un lieu à la mairie',
+  'Prévoir un plan B en cas de pluie',
+  'Chercher des dons de matériel',
+  "Créer un groupe de discussion pour l'équipe",
   'Prendre des photos pour garder une trace',
 ];
 const COLORS = ['yellow', 'light-blue', 'light-green', 'orange', 'light-violet', 'light-red'];
